@@ -3,7 +3,6 @@
 A six-wheel-drive, four-wheel-steering rocker–bogie rover for orchard research.
 A Jetson Orin Nano runs ROS 2 Humble on Ubuntu 22.04. An Arduino Mega 2560 handles wheel speed and steering control.
 
-![Wheel layout and controllers](docs/Rover_Hardware.png)
 
 ## Source layout
 
