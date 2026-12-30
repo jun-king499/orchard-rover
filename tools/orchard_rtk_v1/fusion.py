@@ -7,7 +7,10 @@ def angle(z): return atan2(z.imag,z.real)
 def wrap(a): return atan2(sin(a),cos(a))
 
 class Fusion:
-    def __init__(self,arm=-.45+0j):
+    def __init__(self,arm=-.45+0j, *, fixed_only=False):
+        self.fixed_only=fixed_only
+        self.last_sample=-inf
+        self.corrected=False
         self.arm=arm; self.p=0j; self.y=None; self.it=self.vt=self.gt=self.ot=-1e20
         self.v=None; self.g=None; self.origin=None; self.align=None; self.pairs=deque(maxlen=120)
         self.legs=deque(maxlen=10); self.axis=None; self.w=0.; self.lastyaw=None; self.last_g_mode=0; self.streak=0
@@ -38,9 +41,23 @@ class Fusion:
         else:self.pairs.clear()
         self.v=p;self.lastyaw=y;self.vt=t;self.goodvo=ok
         if not ok:return
-        if self.align is not None and t-self.fixed_t<.35:return
+        if not self.fixed_only and self.align is not None and t-self.fixed_t<.35:return
+        if self.fixed_only and self.corrected:
+            self.corrected=False
+            return self.emit(t,'RGBD_FIXED')
         return self.emit(t,'RGBD' if self.align is not None else 'RGBD_ALIGNING')
     def gps(self,t,lat,lon,quality,h,valid):
+        if self.fixed_only:
+            # Reject before setting the origin, learning alignment or updating pose.
+            if not isfinite(t) or t<=self.last_sample:return
+            self.last_sample=t
+            if (quality!=2 or not valid or not .001<=h<=.12
+                    or not (-90<lat<90 and -180<lon<180)
+                    or self.y is None or abs(t-self.it)>.35):
+                self.corrected=False
+                self.streak=0
+                self.pairs.clear()
+                return
         if self.y is None or abs(t-self.it)>.35 or not valid or quality not in (1,2) or not (.001<=h<=(.12 if quality==2 else .18)) or not(-90<lat<90 and -180<lon<180):return
         if self.origin is None:self.origin=(lat,lon)
         a,b=self.origin
@@ -74,6 +91,16 @@ class Fusion:
         R,shift=self.align; target=R*g+shift-rot(self.arm,self.y)
         err=target-self.p
         if abs(err)>.30:return
+        if self.fixed_only:
+            # Correct the next RGB-D pose; never create a GPS-only odometry stream.
+            if vo:
+                correction=err*.75
+                self.p+=correction
+                # Do not interpret GPS corrections as wheel velocity.
+                if self.lastemit is not None:self.lastemit+=correction
+                self.corrected=True
+                self.fixed_t=t
+            return
         if quality==1 and vo:return
         if quality==2:self.fixed_t=t
         self.p+=err*(.75 if quality==2 else .50)

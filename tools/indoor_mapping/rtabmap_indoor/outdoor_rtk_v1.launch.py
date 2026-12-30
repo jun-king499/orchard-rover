@@ -85,9 +85,11 @@ def setup(context):
         output='screen',parameters=[odom],remappings=images+[
             ('odom','/vo/odom'),('odom_info','/vo/odom_info'),
             ('imu','/d435i/imu_filtered' if imu else '/unused_imu')]))
-    # Reliable relay for Nav2/vehicle bridge. It never publishes a TF.
+    # Fusion is the only odom -> base_link TF publisher.
+    if flag('fixed_only') and (gps_mode!='off' or not imu):
+        raise ValueError('Fixed-only requires IMU and no parallel RTAB-Map GPS input')
     from launch.actions import ExecuteProcess
-    actions.append(ExecuteProcess(cmd=['/usr/bin/python3',str(Path.home()/'ros2_ws/tools/orchard_rtk_v1/node.py'),'--live-tf'],output='screen'))
+    actions.append(ExecuteProcess(cmd=['/usr/bin/python3',str(Path.home()/'ros2_ws/tools/orchard_rtk_v1/node.py'),'--live-tf']+(['--fixed-only'] if flag('fixed_only') else []),output='screen'))
     slam=load(own/'config/rtabmap.yaml')['rtabmap']['ros__parameters']
     slam.update(frame_id='base_link',map_frame_id='map',odom_frame_id='odom',publish_tf=True,
                 database_path=str(database),subscribe_depth=True,subscribe_scan=lidar,
@@ -183,7 +185,7 @@ def setup(context):
 
 def generate_launch_description():
     own=Path(share('orchard_rtabmap'))
-    defaults={'gps_mode':'off','gps_optimizer':'2','gps_topic':'/gps/filtered_fix','mode':'mapping','database':str(Path.home()/'ros2_ws/maps3d/orchard_3d_01.db'),
+    defaults={'fixed_only':'false','gps_mode':'off','gps_optimizer':'2','gps_topic':'/gps/filtered_fix','mode':'mapping','database':str(Path.home()/'ros2_ws/maps3d/orchard_3d_01.db'),
         'resume_mapping':'false','planar':'false','use_lidar':'false','use_imu':'true',
         'start_camera':'true','publish_mount_tf':'true','preview':'none','drive':'false',
         'camera_profile':'640x480x15','unite_imu_method':'2',

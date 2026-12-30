@@ -18,7 +18,7 @@ def stamp(m):return m.header.stamp.sec*1000000000+m.header.stamp.nanosec
 class R(Node):
     def __init__(self,live):
         super().__init__('orchard_rtk_fusion')
-        self.f=Fusion();self.live=live;self.b=Buffer();self.listener=TransformListener(self.b,self)
+        self.f=Fusion(fixed_only='--fixed-only' in sys.argv);self.live=live;self.b=Buffer();self.listener=TransformListener(self.b,self)
         self.br=TransformBroadcaster(self) if live else None
         self.out=self.create_publisher(Odometry,'/orchard/rtk_odom',10)
         self.status=self.create_publisher(String,'/orchard/rtk_fusion_status',10)
@@ -44,8 +44,10 @@ class R(Node):
         tr=self.tf('gps_link')
         if tr is None:return
         self.f.arm=complex(tr.translation.x,tr.translation.y)
-        fix_obj=next((getattr(m,k) for k in m.get_fields_and_field_types() if hasattr(getattr(m,k),'fix_type')),None)
-        z=self.f.gps(stamp(m)*1e-9,m.lat*1e-7,m.lon*1e-7,m.carr_soln.status,m.h_acc*.001,m.gnss_fix_ok and getattr(fix_obj,'fix_type',0)==3 and m.diff_soln)
+        fix_obj=getattr(m,'fix_type',None)
+        if fix_obj is None:fix_obj=next((getattr(m,k) for k in m.get_fields_and_field_types() if hasattr(getattr(m,k),'fix_type')),None)
+        z=self.f.gps(stamp(m)*1e-9,m.lat*1e-7,m.lon*1e-7,m.carr_soln.status,m.h_acc*.001,m.gnss_fix_ok and getattr(fix_obj,'fix_type',fix_obj)==3 and m.diff_soln
+                     and (not self.f.fixed_only or getattr(m,'carr_soln_valid',True)))
         self.publish(z,m)
     def pair(self,k,m):
         s=stamp(m)
@@ -78,6 +80,7 @@ class R(Node):
             self.br.sendTransform(tr)
     def report(self):
         f=self.f;msg=String();msg.data=('STALE' if time.monotonic()-self.last>.7 else f.mode)+'; aligned='+str(f.align is not None)
+        if f.fixed_only:msg.data+='; fixed_only=True'
         self.status.publish(msg)
 if __name__=='__main__':
     rclpy.init(); n=R('--live-tf' in sys.argv)
