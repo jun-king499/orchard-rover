@@ -1,0 +1,8 @@
+rover_serial_bridge:
+  ros__parameters:
+    serial_port: /dev/ttyUSB0
+    baud_rate: 115200
+    wheel_track_m: 1.0
+    wheel_base_m: 1.1
+    max_rpm: 20.0
+    steer_limit_deg: 47.73

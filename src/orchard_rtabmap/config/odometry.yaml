@@ -1,0 +1,9 @@
+rgbd_odometry:
+  ros__parameters:
+    # Camera/IMU assisted RGB-D odometry; not a complete bias-estimating VIO solution.
+    Odom/Strategy: '0'
+    Odom/ResetCountdown: '0'
+    Vis/FeatureType: '8'
+    Vis/MaxFeatures: '500'
+    Vis/MinInliers: '20'
+    Reg/Force3DoF: 'false'

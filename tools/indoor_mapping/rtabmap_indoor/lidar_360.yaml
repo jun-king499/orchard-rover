@@ -1,0 +1,23 @@
+ydlidar_ros2_driver_node:
+  ros__parameters:
+    abnormal_check_count: 4
+    angle_max: 180.0
+    angle_min: -180.0
+    auto_reconnect: true
+    baudrate: 128000
+    device_type: 0
+    fixed_resolution: true
+    frame_id: laser_frame
+    frequency: 10.0
+    ignore_array: ''
+    intensity: false
+    invalid_range_is_inf: false
+    inverted: true
+    isSingleChannel: true
+    lidar_type: 1
+    port: /dev/ttyUSB0
+    range_max: 12.0
+    range_min: 0.1
+    reversion: true
+    sample_rate: 5
+    support_motor_dtr: false

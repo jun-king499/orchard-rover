@@ -1,0 +1,5 @@
+# Map coordinates in metres and yaw in radians. REPLACE examples before execution.
+frame_id: map
+waypoints:
+  - {x: 0.0, y: 0.0, yaw: 0.0}
+  - {x: 2.0, y: 0.0, yaw: 0.0}

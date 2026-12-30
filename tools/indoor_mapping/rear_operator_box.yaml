@@ -1,0 +1,13 @@
+/**:
+  ros__parameters:
+    filter1:
+      name: rear_operator_box
+      type: laser_filters/LaserScanBoxFilter
+      params:
+        box_frame: base_link
+        min_x: -1.75
+        max_x: -0.75
+        min_y: -0.45
+        max_y:  0.45
+        min_z: -1.0
+        max_z:  2.0
