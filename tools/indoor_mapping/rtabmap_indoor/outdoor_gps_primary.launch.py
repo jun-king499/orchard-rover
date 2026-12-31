@@ -135,8 +135,8 @@ def setup(context):
             default_nav_to_pose_bt_xml=str(own/'behavior_trees/to_pose.xml'),
             default_nav_through_poses_bt_xml=str(own/'behavior_trees/through_poses.xml'))
         nav['controller_server']['ros__parameters']['odom_topic']='/orchard/gps_odom'
-        nav['controller_server']['ros__parameters']['FollowPath']['desired_linear_vel']=0.05
-        radius=float(robot['minimum_turning_radius']);speed=0.05
+        nav['controller_server']['ros__parameters']['FollowPath']['desired_linear_vel']=0.2
+        radius=float(robot['minimum_turning_radius']);speed=0.2
         nav['planner_server']['ros__parameters']['GridBased'].update(minimum_turning_radius=radius,analytic_expansion_max_length=radius*5)
         nav['velocity_smoother']['ros__parameters'].update(odom_topic='/orchard/gps_odom',max_velocity=[speed,0.0,speed/radius],min_velocity=[0.0,0.0,-speed/radius])
         # Indoor Nav2: use the rear-filtered scan
@@ -162,7 +162,7 @@ def setup(context):
         if flag('drive'):
             bridge={k:robot[k] for k in ('wheel_radius_m','wheel_track_m','wheel_base_m','steer_limit_deg',
                     'max_wheel_rpm','max_speed_mps','minimum_turning_radius','command_timeout_s','sensor_timeout_s')}
-            bridge.update(max_speed_mps=0.05,serial_port=val('arduino_port'),odometry_topic='/orchard/gps_odom',require_map_tf=True)
+            bridge.update(max_speed_mps=0.2,serial_port=val('arduino_port'),odometry_topic='/orchard/gps_odom',require_map_tf=True)
             actions.append(Node(package='orchard_navigation',executable='vehicle_bridge',output='screen',parameters=[bridge]))
     if preview!='none':
         actions.append(Node(package='rviz2',executable='rviz2',output='log',arguments=['-d',str(own/'rviz'/(preview+'.rviz'))]))

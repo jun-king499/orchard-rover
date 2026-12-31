@@ -10,7 +10,7 @@ outdoor_nav_work.db 에서 얻은 anchor.json과 그 지도의 점유격자만 �
 4. 전방 1m 경로와 RViz 방향/통로 확인 후 plan-nav 종료. bash run.sh drive-nav.
    RViz 초기 자세 다시 입력. bash run.sh plan 재확인. 별도 터미널 bash run.sh goal.
    이전 목표가 끝난 상태에서 GO, drive ready 후 RViz Nav2 Goal. 첫 시험은
-   평지·전방 1 m, FIXED 출발, 0.05 m/s 상한. stop: bash run.sh stop.
+   평지·전방 1 m, FIXED 출발, 0.2 m/s 상한. stop: bash run.sh stop.
    goal 모니터 Ctrl+C만으로 차량을 정지시키지 않습니다.
 구성: 기존 RGB-D는 /vo/odom만, RTAB-Map과 비전 relay 대신 저장된 격자와
 GPS 노드 사용. map->odom 고정 단위변환, odom->base_link는 실제 위치 관측

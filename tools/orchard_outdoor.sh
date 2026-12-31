@@ -18,27 +18,19 @@ filter)
   exec ros2 run laser_filters scan_to_scan_filter_chain --ros-args \
     --params-file "$indoor/rear_sector_40deg.yaml" -r scan:=/scan -r scan_filtered:=/scan_mapping ;;
 nav)
-  existing=$(timeout 12s ros2 node list) || exit 1
-  if grep -Eq '/(orchard_rtk_fusion|orchard_vehicle_bridge|rgbd_odometry|orchard_nav_ekf|rtabmap)$' <<<"$existing"; then
-    echo '이전 nav 또는 shadow 노드를 먼저 종료하세요.' >&2; exit 1
-  fi
-  for p in "$arduino" "$lidar" "$indoor/rtabmap_indoor/outdoor_rtk_v1.launch.py" "$db"; do
+  for p in "$arduino" "$lidar" "$indoor/rtabmap_indoor/indoor.launch.py" "$db"; do
     [[ -e "$p" ]] || { echo "찾을 수 없음: $p"; exit 1; }
   done
-  exec ros2 launch "$indoor/rtabmap_indoor/outdoor_rtk_v1.launch.py" \
-    fixed_only:=true gps_mode:=off mode:=navigate planar:=true drive:=true use_lidar:=true use_imu:=true preview:=grid \
+  exec ros2 launch "$indoor/rtabmap_indoor/indoor.launch.py" \
+    mode:=navigate planar:=true drive:=true use_lidar:=true use_imu:=true preview:=grid \
     camera_profile:=424x240x15 database:="$db" arduino_port:="$arduino" lidar_port:="$lidar" ;;
 goal)
-  current=$(LC_ALL=C timeout 12s ros2 param get /orchard_vehicle_bridge odometry_topic) || exit 1
-  [[ "$current" == *": /orchard/rtk_odom" ]] || { echo '브리지 입력 불일치'; exit 1; }
-  state=$(timeout 8s ros2 topic echo /orchard/rtk_fusion_status std_msgs/msg/String --field data --once) || exit 1
-  grep -Eq '^(RGBD_ALIGNING|RGBD|RGBD_FIXED); aligned=(True|False); fixed_only=True$' <<<"$state" || { echo "Fixed 전용 모드 또는 오도메트리 확인 실패: $state"; exit 1; }
   export LC_ALL=C
   timeout 12s ros2 param set /controller_server failure_tolerance 5.0
   mode=$(timeout 12s ros2 param get /orchard_vehicle_bridge tf_auto_resume)
   [[ "$mode" == *"Boolean value is: False"* ]] || { echo "기본 모드 확인 실패: $mode"; exit 1; }
-  timeout 12s ros2 param set /controller_server FollowPath.desired_linear_vel 0.10
-  timeout 12s ros2 param set /velocity_smoother max_velocity '[0.10, 0.0, 0.10909090909090907]'
+  timeout 12s ros2 param set /controller_server FollowPath.desired_linear_vel 0.2
+  timeout 12s ros2 param set /velocity_smoother max_velocity '[0.2, 0.0, 0.10909090909090907]'
   linear=$(timeout 12s ros2 param get /controller_server FollowPath.desired_linear_vel)
   limits=$(timeout 12s ros2 param get /velocity_smoother max_velocity)
   echo "$mode"; echo "$linear"; echo "$limits"
@@ -47,8 +39,8 @@ import ast, math, re, sys
 num=re.search(r'Double value is:\s*(\S+)',sys.argv[1])
 arr=re.search(r'\[[^\]]+\]',sys.argv[2])
 values=ast.literal_eval(arr.group()) if arr else []
-expected=[0.10,0.,0.10909090909090907]
-if not (num and math.isclose(float(num[1]),0.10) and len(values)==3
+expected=[0.2,0.,0.10909090909090907]
+if not (num and math.isclose(float(num[1]),0.2) and len(values)==3
         and all(math.isclose(a,b) for a,b in zip(values,expected))):
     raise SystemExit('속도 제한을 확인하지 못해 활성화하지 않습니다.')
 CHECK

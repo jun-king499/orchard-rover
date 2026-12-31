@@ -41,8 +41,8 @@ goal)
   timeout 12s ros2 param set /controller_server failure_tolerance 5.0
   mode=$(timeout 12s ros2 param get /orchard_vehicle_bridge tf_auto_resume)
   [[ "$mode" == *"Boolean value is: False"* ]] || { echo "기본 모드 확인 실패: $mode"; exit 1; }
-  timeout 12s ros2 param set /controller_server FollowPath.desired_linear_vel 0.10
-  timeout 12s ros2 param set /velocity_smoother max_velocity '[0.10, 0.0, 0.10909090909090907]'
+  timeout 12s ros2 param set /controller_server FollowPath.desired_linear_vel 0.2
+  timeout 12s ros2 param set /velocity_smoother max_velocity '[0.2, 0.0, 0.10909090909090907]'
   linear=$(timeout 12s ros2 param get /controller_server FollowPath.desired_linear_vel)
   limits=$(timeout 12s ros2 param get /velocity_smoother max_velocity)
   echo "$mode"; echo "$linear"; echo "$limits"
@@ -51,8 +51,8 @@ import ast, math, re, sys
 num=re.search(r'Double value is:\s*(\S+)',sys.argv[1])
 arr=re.search(r'\[[^\]]+\]',sys.argv[2])
 values=ast.literal_eval(arr.group()) if arr else []
-expected=[0.10,0.,0.10909090909090907]
-if not (num and math.isclose(float(num[1]),0.10) and len(values)==3
+expected=[0.2,0.,0.10909090909090907]
+if not (num and math.isclose(float(num[1]),0.2) and len(values)==3
         and all(math.isclose(a,b) for a,b in zip(values,expected))):
     raise SystemExit('속도 제한을 확인하지 못해 활성화하지 않습니다.')
 CHECK

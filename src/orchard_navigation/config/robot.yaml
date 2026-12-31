@@ -4,7 +4,7 @@ wheel_track_m: 1.0
 wheel_base_m: 1.1
 steer_limit_deg: 47.73
 max_wheel_rpm: 20.0
-max_speed_mps: 0.12
+max_speed_mps: 0.2
 # Must not be less than track/2 + (wheel_base/2)/tan(steer_limit).
 minimum_turning_radius: 1.10
 # Placeholder ENVELOPE including wheels, not just chassis. Replace with measurements.

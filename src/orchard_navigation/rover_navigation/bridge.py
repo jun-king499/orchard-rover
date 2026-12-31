@@ -27,7 +27,7 @@ class Bridge(Node):
         super().__init__('orchard_vehicle_bridge')
         defaults={'serial_port':'/dev/ttyACM0','baud_rate':115200,'wheel_radius_m':0.13,
                   'wheel_track_m':1.0,'wheel_base_m':1.1,'steer_limit_deg':47.73,
-                  'max_wheel_rpm':20.0,'max_speed_mps':0.12,'minimum_turning_radius':1.1,
+                  'max_wheel_rpm':20.0,'max_speed_mps':0.2,'minimum_turning_radius':1.1,
                   'command_timeout_s':0.5,'sensor_timeout_s':0.8,
                   'odometry_topic':'/odom_rf2o','require_map_tf':True,'tf_auto_resume':False}
         for k,v in defaults.items():self.declare_parameter(k,v)

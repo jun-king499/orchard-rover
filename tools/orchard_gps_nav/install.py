@@ -23,9 +23,9 @@ def generate(s,folder):
     s=''.join(lines)
     for pat in ("update(odom_topic='/odom',robot_base_frame=", "['ros__parameters']['odom_topic']='/odom'", "update(odom_topic='/odom',max_velocity=", "odometry_topic='/odom',require_map_tf=True"):
         s=once(s,pat,pat.replace("'/odom'","'/orchard/gps_odom'"))
-    s=once(s,"bridge.update(serial_port=", "bridge.update(max_speed_mps=0.05,serial_port=")
-    s=once(s,"float(robot['max_speed_mps'])\n        radius=", "0.05\n        radius=")
-    s=once(s,";speed=float(robot['max_speed_mps'])",";speed=0.05")
+    s=once(s,"bridge.update(serial_port=", "bridge.update(max_speed_mps=0.2,serial_port=")
+    s=once(s,"float(robot['max_speed_mps'])\n        radius=", "0.2\n        radius=")
+    s=once(s,";speed=float(robot['max_speed_mps'])",";speed=0.2")
     compile(s,'gps.launch.py','exec');return s
 if __name__=='__main__':
     tool=Path.home()/'ros2_ws/tools'; base=tool/'indoor_mapping/rtabmap_indoor/indoor.launch.py';folder=Path(__file__).resolve().parent

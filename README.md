@@ -3,6 +3,7 @@
 A six-wheel-drive, four-wheel-steering rocker–bogie rover for orchard research.
 A Jetson Orin Nano runs ROS 2 Humble on Ubuntu 22.04. An Arduino Mega 2560 handles wheel speed and steering control.
 
+![Wheel layout and controllers](docs/Rover_Hardware.png)
 
 ## Source layout
 
@@ -17,6 +18,21 @@ A Jetson Orin Nano runs ROS 2 Humble on Ubuntu 22.04. An Arduino Mega 2560 handl
 | `firmware/rover_controller_v6_pivot_fixed` | Arduino sketch for the Mega 2560 |
 
 [Software diagram](docs/Rover_Software.png) · [Power and signals](docs/Rover_Wiring.png)
+
+## Thesis experiments
+
+Entry points used for each test in the master's thesis (paths relative to the repository root).
+
+| Thesis section | Test | Entry point |
+| --- | --- | --- |
+| 3.2, 3.3, 3.4.1 | Manual driving tests (indoor driving, uneven terrain, slope and point turning) | `src/rover_bridge/launch/teleop_test.launch.py` |
+| 3.3 | Body tilt measurement | `tools/body_tilt_logger_v1` |
+| 3.5.2 | Outdoor 3D mapping | `src/orchard_rtabmap/launch/bringup.launch.py` (`mode:=mapping`) |
+| 3.5.4 | Localization on the saved map | `src/orchard_rtabmap/launch/bringup.launch.py` (`mode:=localize`) |
+| 3.6.2 | Indoor mapping | `tools/indoor_mapping/rtabmap_indoor/indoor.launch.py` (`mode:=mapping`) |
+| 3.6.3 | Indoor path driving | `tools/orchard_nav.sh` |
+| 3.6.4 | Outdoor path driving | `tools/orchard_outdoor.sh` |
+| 3.6.6 | Outdoor path driving with GPS-RTK-based localization | `tools/orchard_outdoor_rtk.sh` (`tools/orchard_rtk_v1`) |
 
 ## Build the bridge
 
